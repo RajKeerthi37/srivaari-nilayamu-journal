@@ -23,12 +23,13 @@ To change the starter values, edit `LOGIN_USERNAME` and `LOGIN_PASSWORD` near th
 - Filter by month and work type, or search across journal entries.
 - Review monthly recorded spend, entries and work in progress.
 - Export the journal to CSV or import a JSON backup.
+- Compare every point in the master construction scope across four companies in **Master Quotation Compare**. Company names, prices and service notes are saved in this browser when you click Save comparison.
 
 ## Publish for free with GitHub Pages
 
 The site is already published at **<https://rajkeerthi37.github.io/srivaari-nilayamu-journal/>** from the `main` branch at the repository root.
 
-The source repository and website are public. The **Quotation** section compares the published workbook's estimated totals and scope from three companies; the original workbook can also be downloaded from the site. Anyone can view the workbook, the extracted quotation details and the website source. Do not upload other private project documents, receipts or secrets.
+The source repository and website are public. The **Quotation** section compares the published workbook's estimated totals and scope from three companies; the original workbook can also be downloaded from the site. The **Master Quotation Compare** section publishes the extracted scope points from `Master_all_complete.docx`; comparison notes entered into the page stay in the current browser and are not uploaded or synced. Anyone can view the published scope points and website source. Do not enter sensitive information into the site or upload other private project documents, receipts or secrets.
 
 To publish changes using GitHub's website:
 

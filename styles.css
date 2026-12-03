@@ -246,6 +246,30 @@ button { cursor: pointer; }
 .quotation-company-detail p { margin: 0; color: #5c6259; font-size: 9px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 .quotation-company-detail .quotation-not-listed { color: #999c94; font-style: italic; }
 .quotation-empty { margin: 0; padding: 30px 15px; color: #777d73; text-align: center; font-size: 11px; }
+.master-quotation-heading { margin-bottom: 20px; }
+.master-quotation-heading h1 { margin: 8px 0 7px; font: 400 clamp(29px, 3vw, 37px)/1.13 var(--serif); letter-spacing: -.6px; }
+.master-quotation-heading h1 span { color: #74806e; }
+.master-storage-note { margin-bottom: 15px; padding: 11px 14px; border: 1px solid #dfe7d9; border-radius: 5px; background: #f3f6f0; color: #66745f; font-size: 10px; line-height: 1.6; }
+.master-storage-note strong { color: #4b5e46; }
+.master-company-setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.master-company-name { min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 1px solid var(--line); border-top: 2px solid var(--company-color); border-radius: 5px; background: #fff; color: var(--company-color); font-size: 9px; font-weight: 700; }
+.master-company-name input { width: 100%; min-width: 0; min-height: 32px; padding: 6px 8px; border: 1px solid #e4e5dd; border-radius: 4px; outline: 0; color: #373c35; font-size: 10px; font-weight: 400; }
+.master-company-name input:focus, .master-company-cell textarea:focus { border-color: #83957e; box-shadow: 0 0 0 3px rgba(82, 100, 81, .1); }
+.company-4 { --company-color: #8b6d91; --company-tint: #f4eff5; }
+.master-toolbar { position: sticky; top: 62px; z-index: 2; display: flex; align-items: center; gap: 12px; min-height: 50px; margin: 0 -12px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 5px 5px 0 0; background: rgba(255,255,255,.97); box-shadow: 0 3px 8px rgba(45, 50, 41, .05); }
+.master-search { width: min(280px, 40%); }
+.master-save-status { margin-left: auto; color: #7d8278; font-size: 9px; }
+.master-quotation-count { margin: 12px 0; color: #858a80; font-size: 9px; }
+.master-point-card { overflow: hidden; margin-bottom: 11px; border: 1px solid #e9e9e2; border-radius: 5px; background: #fff; }
+.master-point-heading { padding: 11px 13px 10px; border-bottom: 1px solid #ecece6; background: #fbfbf8; }
+.master-point-heading .eyebrow { font-size: 7px; line-height: 1.6; }
+.master-point-text { margin: 5px 0 0; color: #42483f; font-size: 10px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.master-company-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.master-company-cell { min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 10px; border-top: 2px solid var(--company-color); background: linear-gradient(180deg, var(--company-tint) 0, #fff 50px); }
+.master-company-cell + .master-company-cell { border-left: 1px solid #ecece6; }
+.master-company-label { overflow: hidden; color: var(--company-color); font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.master-company-cell textarea { width: 100%; min-height: 52px; padding: 7px; border: 1px solid #e4e5dd; border-radius: 4px; outline: 0; background: #fff; color: #373c35; font-size: 9px; line-height: 1.5; resize: vertical; }
+.master-company-cell textarea::placeholder { color: #aaada5; }
 
 .entry-dialog { width: min(700px, calc(100% - 28px)); max-width: 700px; max-height: min(92vh, 850px); padding: 0; overflow: auto; border: 1px solid #e9e7df; border-radius: 7px; background: #fff; color: var(--ink); box-shadow: 0 22px 90px rgba(32, 38, 29, .23); }
 .entry-dialog::backdrop { background: rgba(33, 39, 31, .45); backdrop-filter: blur(2px); }
@@ -296,6 +320,8 @@ button { cursor: pointer; }
   .main-shell { margin-left: 66px; }
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary-card { padding: 13px; }
+  .master-company-setup, .master-company-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .master-company-cell:nth-child(odd) { border-left: 0; }
 }
 @media (max-width: 620px) {
   .login-screen { padding: 22px 14px; }
@@ -373,6 +399,21 @@ button { cursor: pointer; }
   .quotation-company-detail + .quotation-company-detail { border-top: 1px solid #ecece6; border-left: 0; }
   .quotation-company-detail { padding: 10px; }
   .quotation-company-detail p { font-size: 9px; }
+  .master-quotation-heading { margin-bottom: 15px; }
+  .master-quotation-heading h1 { font-size: 28px; }
+  .master-quotation-heading .welcome-subtitle { max-width: 280px; line-height: 1.6; }
+  .master-storage-note { font-size: 9px; }
+  .master-company-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .master-company-name { padding: 8px; }
+  .master-toolbar { top: 53px; flex-wrap: wrap; gap: 7px; margin: 0 -5px; padding: 8px; }
+  .master-search { width: 100%; }
+  .master-save-status { margin-left: 0; flex: 1; }
+  .master-toolbar .button { min-height: 30px; padding: 0 9px; font-size: 9px; }
+  .master-company-grid { grid-template-columns: 1fr; }
+  .master-company-cell + .master-company-cell { border-top: 1px solid #ecece6; border-left: 0; }
+  .master-company-cell { padding: 8px; }
+  .master-point-heading { padding: 9px; }
+  .master-point-text { font-size: 9px; }
   .entry-form { padding: 18px 17px 15px; }
   .form-grid { grid-template-columns: 1fr 1fr; gap: 11px 9px; padding: 14px 0 12px; }
   .field { font-size: 9px; }
@@ -389,4 +430,5 @@ button { cursor: pointer; }
   .export-label, .import-label { display: none; }
   .import-button::after { content: 'Import'; }
   .entry-actions { margin-left: 0; }
+  .master-toolbar { margin-right: -2px; margin-left: -2px; }
 }

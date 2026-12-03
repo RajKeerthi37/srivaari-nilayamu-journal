@@ -6,6 +6,7 @@
   const LOGIN_USERNAME = 'admin';
   const LOGIN_PASSWORD = 'homejournal';
   const JOURNAL_KEY = 'our-home-journal.v1';
+  const MASTER_QUOTATION_KEY = 'our-home-master-quotation.v1';
   const SESSION_KEY = 'our-home-journal.unlocked';
   const categories = [
     'Planning & design', 'Approvals & permits', 'Site preparation', 'Foundation',
@@ -25,8 +26,11 @@
   const searchInput = $('#search-input');
   const journalList = $('#journal-list');
   const quotationData = window.QUOTATION_DATA;
+  const masterQuotationData = window.MASTER_QUOTATION_DATA;
   const quotationList = $('#quotation-list');
   const quotationSearch = $('#quotation-search');
+  const masterComparisonList = $('#master-comparison-list');
+  const masterQuotationSearch = $('#master-quotation-search');
   const emptyState = $('#empty-state');
   const costSummary = $('#cost-summary');
   const monthFormatter = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' });
@@ -36,12 +40,26 @@
   if (!quotationData || !Array.isArray(quotationData.companies) || !Array.isArray(quotationData.sections)) {
     throw new Error('Quotation comparison data is missing or invalid. Regenerate quotation-data.js from the workbook.');
   }
+  if (!Array.isArray(masterQuotationData) || !masterQuotationData.every((point) => (
+    point && typeof point.category === 'string'
+      && typeof point.subheading === 'string'
+      && typeof point.point === 'string'
+      && point.point.length > 0
+  ))) {
+    throw new Error('Master quotation points are missing or invalid. Regenerate master-quotation-data.js from Master_all_complete.docx.');
+  }
+  const defaultMasterCompanies = Array.from({ length: 4 }, (_, index) => (
+    quotationData.companies[index]?.name || `Company ${index + 1}`
+  ));
   const formFields = {
     title: 'title', cost: 'cost', budget: 'budget', timeSpent: 'time',
     location: 'location', vendor: 'vendor', shop: 'shop', details: 'details',
     alternatives: 'alternatives', comments: 'comments', link: 'link'
   };
   let entries = loadEntries();
+  let masterComparisonSaved = false;
+  let masterComparison = loadMasterComparison();
+  let masterComparisonDirty = false;
   let editingId = null;
   let costMode = false;
 
@@ -58,6 +76,40 @@
       console.error('Could not read the saved journal.', error);
       window.setTimeout(() => window.alert('Your saved journal could not be read. The original data was not changed. If you have a JSON backup, use Import backup after signing in.'), 0);
       return [];
+    }
+  }
+
+  function emptyMasterComparison() {
+    return {
+      companies: [...defaultMasterCompanies],
+      values: masterQuotationData.map(() => Array(4).fill(''))
+    };
+  }
+
+  function isMasterComparison(value) {
+    return value && typeof value === 'object'
+      && Array.isArray(value.companies)
+      && value.companies.length === 4
+      && value.companies.every((company) => typeof company === 'string')
+      && Array.isArray(value.values)
+      && value.values.length === masterQuotationData.length
+      && value.values.every((row) => Array.isArray(row) && row.length === 4 && row.every((cell) => typeof cell === 'string'));
+  }
+
+  function loadMasterComparison() {
+    try {
+      const saved = localStorage.getItem(MASTER_QUOTATION_KEY);
+      if (!saved) return emptyMasterComparison();
+      const parsed = JSON.parse(saved);
+      if (!isMasterComparison(parsed)) {
+        throw new Error('The saved master quotation comparison contains invalid data.');
+      }
+      masterComparisonSaved = true;
+      return parsed;
+    } catch (error) {
+      console.error('Could not read the saved master quotation comparison.', error);
+      window.setTimeout(() => window.alert('Your saved master quotation comparison could not be read. The original data was not changed.'), 0);
+      return emptyMasterComparison();
     }
   }
 
@@ -287,6 +339,54 @@
     </article>`).join('');
   }
 
+  function renderMasterComparison() {
+    const query = masterQuotationSearch.value.trim().toLocaleLowerCase();
+    const matchingPoints = masterQuotationData
+      .map((point, index) => ({ point, index }))
+      .filter(({ point }) => (
+        `${point.category} ${point.subheading} ${point.point}`.toLocaleLowerCase().includes(query)
+      ));
+
+    document.querySelectorAll('[data-master-company]').forEach((input, index) => {
+      input.value = masterComparison.companies[index];
+    });
+    $('#master-quotation-count').textContent = `Showing ${matchingPoints.length} of ${masterQuotationData.length} points`;
+    $('#master-quotation-empty').hidden = matchingPoints.length > 0;
+    masterComparisonList.innerHTML = matchingPoints.map(({ point, index }) => `<article class="master-point-card" data-master-point-row="${index}">
+      <header class="master-point-heading">
+        <span class="eyebrow">${escapeHtml(point.category)}${point.subheading ? ` · ${escapeHtml(point.subheading)}` : ''}</span>
+        <p class="master-point-text">${escapeHtml(point.point)}</p>
+      </header>
+      <div class="master-company-grid">${masterComparison.companies.map((company, companyIndex) => {
+        const companyLabel = company || `Company ${companyIndex + 1}`;
+        return `<label class="master-company-cell company-${companyIndex + 1}">
+          <span class="master-company-label" data-company-label="${companyIndex}">${escapeHtml(companyLabel)}</span>
+          <textarea data-master-point="${index}" data-company-index="${companyIndex}" aria-label="${escapeHtml(companyLabel)} details for ${escapeHtml(point.category)}" placeholder="Price, included / not included, notes...">${escapeHtml(masterComparison.values[index][companyIndex])}</textarea>
+        </label>`;
+      }).join('')}</div>
+    </article>`).join('');
+    $('#master-save-status').textContent = masterComparisonDirty
+      ? 'Unsaved changes'
+      : (masterComparisonSaved ? 'Saved on this device' : 'No saved comparison yet');
+  }
+
+  function markMasterComparisonDirty() {
+    masterComparisonDirty = true;
+    $('#master-save-status').textContent = 'Unsaved changes';
+  }
+
+  function saveMasterComparison() {
+    try {
+      localStorage.setItem(MASTER_QUOTATION_KEY, JSON.stringify(masterComparison));
+      masterComparisonSaved = true;
+      masterComparisonDirty = false;
+      $('#master-save-status').textContent = 'Saved on this device';
+    } catch (error) {
+      console.error('Could not save the master quotation comparison to this browser.', error);
+      window.alert('Your comparison could not be saved in this browser. Check available storage and try again. Your previous saved comparison has been kept.');
+    }
+  }
+
   function showApp() {
     loginScreen.hidden = true;
     appScreen.hidden = false;
@@ -473,12 +573,15 @@
     button.addEventListener('click', () => {
       const selectedView = button.dataset.nav;
       const quotationMode = selectedView === 'quotation';
+      const masterQuotationMode = selectedView === 'master-quotation';
       costMode = selectedView === 'costs';
       for (const navButton of document.querySelectorAll('[data-nav]')) navButton.classList.toggle('active', navButton === button);
-      $('#journal-view').hidden = quotationMode;
+      $('#journal-view').hidden = quotationMode || masterQuotationMode;
       $('#quotation-view').hidden = !quotationMode;
-      $('#top-add-button').hidden = quotationMode;
+      $('#master-quotation-view').hidden = !masterQuotationMode;
+      $('#top-add-button').hidden = quotationMode || masterQuotationMode;
       if (quotationMode) renderQuotations();
+      else if (masterQuotationMode) renderMasterComparison();
       else render();
       $('#summary-spent-note').textContent = costMode
         ? (monthFilter.value ? `Total in ${monthName(`${monthFilter.value}-01`)}` : 'Across all recorded months')
@@ -488,6 +591,26 @@
   }
 
   quotationSearch.addEventListener('input', renderQuotations);
+  masterQuotationSearch.addEventListener('input', renderMasterComparison);
+  masterComparisonList.addEventListener('input', (event) => {
+    const pointIndex = Number(event.target.dataset.masterPoint);
+    const companyIndex = Number(event.target.dataset.companyIndex);
+    if (Number.isInteger(pointIndex) && Number.isInteger(companyIndex)) {
+      masterComparison.values[pointIndex][companyIndex] = event.target.value;
+      markMasterComparisonDirty();
+    }
+  });
+  document.querySelectorAll('[data-master-company]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const companyIndex = Number(input.dataset.masterCompany);
+      masterComparison.companies[companyIndex] = input.value;
+      document.querySelectorAll(`[data-company-label="${companyIndex}"]`).forEach((label) => {
+        label.textContent = input.value || `Company ${companyIndex + 1}`;
+      });
+      markMasterComparisonDirty();
+    });
+  });
+  $('#save-master-quotation').addEventListener('click', saveMasterComparison);
 
   if (sessionStorage.getItem(SESSION_KEY) === 'yes') showApp();
 })();

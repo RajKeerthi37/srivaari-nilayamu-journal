@@ -260,7 +260,7 @@ button { cursor: pointer; }
 .master-table-hint { display: none; margin: 0 0 9px; color: #858a80; font-size: 9px; }
 .master-comparison-list { overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
 .master-table-scroll { max-width: 100%; overflow: auto; }
-.master-comparison-table { width: 100%; min-width: 1480px; table-layout: fixed; border-collapse: collapse; color: #4d534a; font-size: 9px; }
+.master-comparison-table { width: 100%; min-width: 1727px; table-layout: fixed; border-collapse: collapse; color: #4d534a; font-size: 9px; }
 .master-comparison-table th, .master-comparison-table td { padding: 8px; border-right: 1px solid #e7e8e1; border-bottom: 1px solid #e7e8e1; text-align: left; vertical-align: top; }
 .master-comparison-table th { background: #f5f6f1; color: #586153; font-size: 9px; font-weight: 700; }
 .master-comparison-table thead th { position: sticky; top: 0; z-index: 2; }
@@ -269,17 +269,18 @@ button { cursor: pointer; }
 .master-category-column { width: 50px; }
 .master-point-column { width: 440px; }
 .master-company-column { width: 247px; }
+.master-comments-column { width: 247px; }
 .master-comparison-table th.company-1, .master-comparison-table th.company-2, .master-comparison-table th.company-3, .master-comparison-table th.company-4 { border-top: 3px solid var(--company-color); }
 .master-company-header { display: flex; flex-direction: column; gap: 7px; color: var(--company-color); }
 .master-company-header input { width: 100%; min-height: 32px; padding: 6px 8px; border: 1px solid #e4e5dd; border-radius: 4px; outline: 0; background: #fff; color: #373c35; font: 400 10px var(--sans); }
 .master-company-header input:focus, .master-input-cell textarea:focus { border-color: #83957e; box-shadow: 0 0 0 3px rgba(82, 100, 81, .1); }
-.master-category-cell { width: 50px; min-width: 50px; padding: 8px 5px !important; background: #faf9f5; color: #61685d; font-weight: 600; line-height: 1.5; text-align: center !important; vertical-align: middle !important; }
+.master-category-cell { width: 50px; min-width: 50px; padding: 4px 5px !important; background: #faf9f5; color: #61685d; font-weight: 600; line-height: 1.5; text-align: center !important; vertical-align: middle !important; }
 .master-category-label { display: inline-block; writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); }
 .master-subheading { display: block; margin-top: 5px; color: #92968d; font-size: 8px; font-weight: 400; }
-.master-point-cell { color: #42483f; font-size: 9px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
-.master-input-cell { padding: 6px !important; background: #fff; }
+.master-comparison-table .master-point-cell { padding: 4px 8px; color: #42483f; font-size: 9px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.master-input-cell { padding: 3px 6px !important; background: #fff; }
 .master-input-cell.company-1, .master-input-cell.company-2, .master-input-cell.company-3, .master-input-cell.company-4 { background: linear-gradient(180deg, var(--company-tint) 0, #fff 56px); }
-.master-input-cell textarea { display: block; width: 100%; min-height: 58px; padding: 7px; border: 1px solid #e4e5dd; border-radius: 4px; outline: 0; background: #fff; color: #373c35; font: 400 9px/1.5 var(--sans); resize: vertical; }
+.master-input-cell textarea { display: block; width: 100%; min-height: 28px; padding: 3px 6px; overflow: hidden; border: 1px solid #e4e5dd; border-radius: 4px; outline: 0; background: #fff; color: #373c35; font: 400 9px/1.5 var(--sans); resize: none; }
 .master-input-cell textarea::placeholder { color: #aaada5; }
 .app-screen.master-fullscreen .sidebar, .app-screen.master-fullscreen .topbar { display: none; }
 .app-screen.master-fullscreen .main-shell { min-height: 100vh; margin-left: 0; }

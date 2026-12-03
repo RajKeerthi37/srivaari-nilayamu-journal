@@ -8,8 +8,8 @@ Open `index.html` in a modern browser. No install or build step is required.
 
 ### Starter sign-in
 
-- Username: `admin`
-- Password: `homejournal`
+- Username: `sri`
+- Password: `sri`
 
 To change the starter values, edit `LOGIN_USERNAME` and `LOGIN_PASSWORD` near the top of `app.js`.
 

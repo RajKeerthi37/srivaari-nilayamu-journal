@@ -3,8 +3,8 @@
 (() => {
   // This is a convenience gate, not real access control: both values ship in
   // the public website. Use a private backend for data that must be protected.
-  const LOGIN_USERNAME = 'admin';
-  const LOGIN_PASSWORD = 'homejournal';
+  const LOGIN_USERNAME = 'sri';
+  const LOGIN_PASSWORD = 'sri';
   const JOURNAL_KEY = 'our-home-journal.v1';
   const MASTER_QUOTATION_KEY = 'our-home-master-quotation.v1';
   const SESSION_KEY = 'our-home-journal.unlocked';
@@ -82,7 +82,8 @@
   function emptyMasterComparison() {
     return {
       companies: [...defaultMasterCompanies],
-      values: masterQuotationData.map(() => Array(4).fill(''))
+      values: masterQuotationData.map(() => Array(4).fill('')),
+      comments: masterQuotationData.map(() => '')
     };
   }
 
@@ -93,7 +94,12 @@
       && value.companies.every((company) => typeof company === 'string')
       && Array.isArray(value.values)
       && value.values.length === masterQuotationData.length
-      && value.values.every((row) => Array.isArray(row) && row.length === 4 && row.every((cell) => typeof cell === 'string'));
+      && value.values.every((row) => Array.isArray(row) && row.length === 4 && row.every((cell) => typeof cell === 'string'))
+      && (value.comments === undefined || (
+        Array.isArray(value.comments)
+        && value.comments.length === masterQuotationData.length
+        && value.comments.every((comment) => typeof comment === 'string')
+      ));
   }
 
   function loadMasterComparison() {
@@ -103,6 +109,9 @@
       const parsed = JSON.parse(saved);
       if (!isMasterComparison(parsed)) {
         throw new Error('The saved master quotation comparison contains invalid data.');
+      }
+      if (!Array.isArray(parsed.comments)) {
+        parsed.comments = masterQuotationData.map(() => '');
       }
       masterComparisonSaved = true;
       return parsed;
@@ -364,6 +373,7 @@
           <col class="master-category-column">
           <col class="master-point-column">
           ${masterComparison.companies.map((_, index) => `<col class="master-company-column company-${index + 1}">`).join('')}
+          <col class="master-comments-column">
         </colgroup>
         <thead>
           <tr>
@@ -376,6 +386,7 @@
                 </label>
               </th>`;
             }).join('')}
+            <th scope="col">Comments</th>
           </tr>
         </thead>
         <tbody>${categoryGroups.map((group) => group.points.map(({ point, index }, pointIndex) => `<tr data-master-point-row="${index}">
@@ -384,15 +395,24 @@
           ${masterComparison.companies.map((company, companyIndex) => {
             const companyLabel = company || `Company ${companyIndex + 1}`;
             return `<td class="master-input-cell company-${companyIndex + 1}">
-              <textarea data-master-point="${index}" data-company-index="${companyIndex}" aria-label="${escapeHtml(companyLabel)} details for ${escapeHtml(point.category)}: ${escapeHtml(point.point)}" placeholder="Price, service / not included, notes...">${escapeHtml(masterComparison.values[index][companyIndex])}</textarea>
+              <textarea rows="1" data-master-point="${index}" data-company-index="${companyIndex}" aria-label="${escapeHtml(companyLabel)} details for ${escapeHtml(point.category)}: ${escapeHtml(point.point)}" placeholder="Price, service / not included, notes...">${escapeHtml(masterComparison.values[index][companyIndex])}</textarea>
             </td>`;
           }).join('')}
+          <td class="master-input-cell master-comment-cell">
+            <textarea rows="1" data-master-point="${index}" data-master-comment aria-label="Comments for ${escapeHtml(point.category)}: ${escapeHtml(point.point)}" placeholder="Add comments...">${escapeHtml(masterComparison.comments[index])}</textarea>
+          </td>
         </tr>`).join('')).join('')}</tbody>
       </table>
     </div>`;
+    masterComparisonList.querySelectorAll('.master-input-cell textarea').forEach(resizeMasterInput);
     $('#master-save-status').textContent = masterComparisonDirty
       ? 'Unsaved changes'
       : (masterComparisonSaved ? 'Saved on this device' : 'No saved comparison yet');
+  }
+
+  function resizeMasterInput(input) {
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight}px`;
   }
 
   function markMasterComparisonDirty() {
@@ -619,6 +639,7 @@
   quotationSearch.addEventListener('input', renderQuotations);
   masterQuotationSearch.addEventListener('input', renderMasterComparison);
   masterComparisonList.addEventListener('input', (event) => {
+    if (event.target instanceof HTMLTextAreaElement) resizeMasterInput(event.target);
     const companyIndex = Number(event.target.dataset.masterCompany);
     if (Number.isInteger(companyIndex)) {
       masterComparison.companies[companyIndex] = event.target.value;
@@ -630,6 +651,12 @@
     const cellCompanyIndex = Number(event.target.dataset.companyIndex);
     if (Number.isInteger(pointIndex) && Number.isInteger(cellCompanyIndex)) {
       masterComparison.values[pointIndex][cellCompanyIndex] = event.target.value;
+      markMasterComparisonDirty();
+      return;
+    }
+
+    if (Number.isInteger(pointIndex) && event.target.hasAttribute('data-master-comment')) {
+      masterComparison.comments[pointIndex] = event.target.value;
       markMasterComparisonDirty();
     }
   });

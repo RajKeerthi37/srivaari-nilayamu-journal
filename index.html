@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#f7f6f2">
     <meta name="description" content="A construction journal and quotation comparison for the Srivaari Nilayamu home project.">
     <title>Our Home Journal</title>
-    <link rel="stylesheet" href="styles.css?v=20261203-master-table">
+    <link rel="stylesheet" href="styles.css?v=20261203-master-fullscreen">
     <script src="quotation-data.js?v=20261116-quotation" defer></script>
     <script src="master-quotation-data.js?v=20261203-master-compare" defer></script>
-    <script src="app.js?v=20261203-master-table" defer></script>
+    <script src="app.js?v=20261203-master-fullscreen" defer></script>
   </head>
   <body>
     <main id="login-screen" class="login-screen">
@@ -212,6 +212,7 @@
         </section>
         <section id="master-quotation-view" class="content master-quotation-view" aria-labelledby="master-quotation-title" hidden>
           <div class="master-quotation-heading">
+            <button id="master-back-button" class="button button-quiet master-back-button" type="button"><span aria-hidden="true">←</span> Back to home</button>
             <div>
               <span class="eyebrow">YOUR CONSTRUCTION SCOPE CHECKLIST</span>
               <h1 id="master-quotation-title">Master Quotation <span>Compare.</span></h1>
@@ -227,7 +228,7 @@
             <button id="save-master-quotation" class="button button-primary" type="button">Save comparison <span aria-hidden="true">↓</span></button>
           </div>
           <p id="master-quotation-count" class="master-quotation-count" aria-live="polite"></p>
-          <p class="master-table-hint">Scroll horizontally to compare all four companies.</p>
+          <p class="master-table-hint">Scroll within the table vertically for more points and horizontally to compare all four companies.</p>
           <div id="master-comparison-list" class="master-comparison-list" role="region" aria-label="Master quotation comparison table" tabindex="0"></div>
           <p id="master-quotation-empty" class="quotation-empty" hidden>No master points match your search.</p>
           <footer class="content-footer"><span>COMPARE PRICE, SCOPE AND SERVICE SIDE BY SIDE.</span><span>YOUR NOTES STAY ON THIS DEVICE.</span></footer>

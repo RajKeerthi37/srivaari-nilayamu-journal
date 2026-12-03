@@ -346,6 +346,15 @@
       .filter(({ point }) => (
         `${point.category} ${point.subheading} ${point.point}`.toLocaleLowerCase().includes(query)
       ));
+    const categoryGroups = [];
+    for (const match of matchingPoints) {
+      const currentGroup = categoryGroups[categoryGroups.length - 1];
+      if (currentGroup && currentGroup.category === match.point.category) {
+        currentGroup.points.push(match);
+      } else {
+        categoryGroups.push({ category: match.point.category, points: [match] });
+      }
+    }
 
     $('#master-quotation-count').textContent = `Showing ${matchingPoints.length} of ${masterQuotationData.length} points`;
     $('#master-quotation-empty').hidden = matchingPoints.length > 0;
@@ -369,16 +378,16 @@
             }).join('')}
           </tr>
         </thead>
-        <tbody>${matchingPoints.map(({ point, index }) => `<tr data-master-point-row="${index}">
-          <td class="master-category-cell">${escapeHtml(point.category)}${point.subheading ? `<span class="master-subheading">${escapeHtml(point.subheading)}</span>` : ''}</td>
-          <td class="master-point-cell">${escapeHtml(point.point)}</td>
+        <tbody>${categoryGroups.map((group) => group.points.map(({ point, index }, pointIndex) => `<tr data-master-point-row="${index}">
+          ${pointIndex === 0 ? `<th class="master-category-cell" scope="rowgroup" rowspan="${group.points.length}"><span class="master-category-label">${escapeHtml(group.category)}</span></th>` : ''}
+          <td class="master-point-cell">${point.subheading ? `<span class="master-subheading">${escapeHtml(point.subheading)}</span>` : ''}<span>${escapeHtml(point.point)}</span></td>
           ${masterComparison.companies.map((company, companyIndex) => {
             const companyLabel = company || `Company ${companyIndex + 1}`;
             return `<td class="master-input-cell company-${companyIndex + 1}">
               <textarea data-master-point="${index}" data-company-index="${companyIndex}" aria-label="${escapeHtml(companyLabel)} details for ${escapeHtml(point.category)}: ${escapeHtml(point.point)}" placeholder="Price, service / not included, notes...">${escapeHtml(masterComparison.values[index][companyIndex])}</textarea>
             </td>`;
           }).join('')}
-        </tr>`).join('')}</tbody>
+        </tr>`).join('')).join('')}</tbody>
       </table>
     </div>`;
     $('#master-save-status').textContent = masterComparisonDirty
@@ -591,6 +600,7 @@
       const quotationMode = selectedView === 'quotation';
       const masterQuotationMode = selectedView === 'master-quotation';
       costMode = selectedView === 'costs';
+      appScreen.classList.toggle('master-fullscreen', masterQuotationMode);
       for (const navButton of document.querySelectorAll('[data-nav]')) navButton.classList.toggle('active', navButton === button);
       $('#journal-view').hidden = quotationMode || masterQuotationMode;
       $('#quotation-view').hidden = !quotationMode;
@@ -624,6 +634,7 @@
     }
   });
   $('#save-master-quotation').addEventListener('click', saveMasterComparison);
+  $('#master-back-button').addEventListener('click', () => $('[data-nav="journal"]').click());
 
   if (sessionStorage.getItem(SESSION_KEY) === 'yes') showApp();
 })();

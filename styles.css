@@ -449,3 +449,9 @@ button { cursor: pointer; }
   .entry-actions { margin-left: 0; }
   .master-toolbar { margin-right: -2px; margin-left: -2px; }
 }
+.app-screen.master-fullscreen .master-quotation-heading { align-items: center; gap: 12px; }
+.app-screen.master-fullscreen .master-quotation-heading > div { display: flex; align-items: baseline; flex: 1 1 auto; gap: 12px; min-width: 0; overflow-x: auto; white-space: nowrap; }
+.app-screen.master-fullscreen .master-quotation-heading .eyebrow,
+.app-screen.master-fullscreen .master-quotation-heading h1,
+.app-screen.master-fullscreen .master-quotation-heading .welcome-subtitle { display: inline-block; flex: 0 0 auto; margin: 0; font: 400 12px/1.2 var(--sans); white-space: nowrap; }
+.app-screen.master-fullscreen .master-quotation-heading .eyebrow { font-weight: 600; letter-spacing: .6px; }

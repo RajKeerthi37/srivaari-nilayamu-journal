@@ -347,24 +347,40 @@
         `${point.category} ${point.subheading} ${point.point}`.toLocaleLowerCase().includes(query)
       ));
 
-    document.querySelectorAll('[data-master-company]').forEach((input, index) => {
-      input.value = masterComparison.companies[index];
-    });
     $('#master-quotation-count').textContent = `Showing ${matchingPoints.length} of ${masterQuotationData.length} points`;
     $('#master-quotation-empty').hidden = matchingPoints.length > 0;
-    masterComparisonList.innerHTML = matchingPoints.map(({ point, index }) => `<article class="master-point-card" data-master-point-row="${index}">
-      <header class="master-point-heading">
-        <span class="eyebrow">${escapeHtml(point.category)}${point.subheading ? ` · ${escapeHtml(point.subheading)}` : ''}</span>
-        <p class="master-point-text">${escapeHtml(point.point)}</p>
-      </header>
-      <div class="master-company-grid">${masterComparison.companies.map((company, companyIndex) => {
-        const companyLabel = company || `Company ${companyIndex + 1}`;
-        return `<label class="master-company-cell company-${companyIndex + 1}">
-          <span class="master-company-label" data-company-label="${companyIndex}">${escapeHtml(companyLabel)}</span>
-          <textarea data-master-point="${index}" data-company-index="${companyIndex}" aria-label="${escapeHtml(companyLabel)} details for ${escapeHtml(point.category)}" placeholder="Price, included / not included, notes...">${escapeHtml(masterComparison.values[index][companyIndex])}</textarea>
-        </label>`;
-      }).join('')}</div>
-    </article>`).join('');
+    masterComparisonList.innerHTML = `<div class="master-table-scroll">
+      <table class="master-comparison-table">
+        <colgroup>
+          <col class="master-category-column">
+          <col class="master-point-column">
+          ${masterComparison.companies.map((_, index) => `<col class="master-company-column company-${index + 1}">`).join('')}
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col">Point</th>
+            ${masterComparison.companies.map((_, companyIndex) => {
+              return `<th scope="col" class="company-${companyIndex + 1}">
+                <label class="master-company-header">Company ${companyIndex + 1}
+                  <input type="text" maxlength="80" data-master-company="${companyIndex}" aria-label="Company ${companyIndex + 1} name" value="${escapeHtml(masterComparison.companies[companyIndex])}">
+                </label>
+              </th>`;
+            }).join('')}
+          </tr>
+        </thead>
+        <tbody>${matchingPoints.map(({ point, index }) => `<tr data-master-point-row="${index}">
+          <td class="master-category-cell">${escapeHtml(point.category)}${point.subheading ? `<span class="master-subheading">${escapeHtml(point.subheading)}</span>` : ''}</td>
+          <td class="master-point-cell">${escapeHtml(point.point)}</td>
+          ${masterComparison.companies.map((company, companyIndex) => {
+            const companyLabel = company || `Company ${companyIndex + 1}`;
+            return `<td class="master-input-cell company-${companyIndex + 1}">
+              <textarea data-master-point="${index}" data-company-index="${companyIndex}" aria-label="${escapeHtml(companyLabel)} details for ${escapeHtml(point.category)}: ${escapeHtml(point.point)}" placeholder="Price, service / not included, notes...">${escapeHtml(masterComparison.values[index][companyIndex])}</textarea>
+            </td>`;
+          }).join('')}
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
     $('#master-save-status').textContent = masterComparisonDirty
       ? 'Unsaved changes'
       : (masterComparisonSaved ? 'Saved on this device' : 'No saved comparison yet');
@@ -593,22 +609,19 @@
   quotationSearch.addEventListener('input', renderQuotations);
   masterQuotationSearch.addEventListener('input', renderMasterComparison);
   masterComparisonList.addEventListener('input', (event) => {
+    const companyIndex = Number(event.target.dataset.masterCompany);
+    if (Number.isInteger(companyIndex)) {
+      masterComparison.companies[companyIndex] = event.target.value;
+      markMasterComparisonDirty();
+      return;
+    }
+
     const pointIndex = Number(event.target.dataset.masterPoint);
-    const companyIndex = Number(event.target.dataset.companyIndex);
-    if (Number.isInteger(pointIndex) && Number.isInteger(companyIndex)) {
-      masterComparison.values[pointIndex][companyIndex] = event.target.value;
+    const cellCompanyIndex = Number(event.target.dataset.companyIndex);
+    if (Number.isInteger(pointIndex) && Number.isInteger(cellCompanyIndex)) {
+      masterComparison.values[pointIndex][cellCompanyIndex] = event.target.value;
       markMasterComparisonDirty();
     }
-  });
-  document.querySelectorAll('[data-master-company]').forEach((input) => {
-    input.addEventListener('input', () => {
-      const companyIndex = Number(input.dataset.masterCompany);
-      masterComparison.companies[companyIndex] = input.value;
-      document.querySelectorAll(`[data-company-label="${companyIndex}"]`).forEach((label) => {
-        label.textContent = input.value || `Company ${companyIndex + 1}`;
-      });
-      markMasterComparisonDirty();
-    });
   });
   $('#save-master-quotation').addEventListener('click', saveMasterComparison);
 

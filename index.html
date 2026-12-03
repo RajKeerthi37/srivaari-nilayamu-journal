@@ -221,19 +221,14 @@
           <aside class="master-storage-note" role="note">
             <strong>Saved on this device:</strong> Comparison details stay in this browser and are saved when you click Save comparison. They are not synced to other devices.
           </aside>
-          <section class="master-company-setup" aria-label="Company names">
-            <label class="master-company-name company-1">Company 1<input type="text" maxlength="80" data-master-company="0" aria-label="Company 1 name"></label>
-            <label class="master-company-name company-2">Company 2<input type="text" maxlength="80" data-master-company="1" aria-label="Company 2 name"></label>
-            <label class="master-company-name company-3">Company 3<input type="text" maxlength="80" data-master-company="2" aria-label="Company 3 name"></label>
-            <label class="master-company-name company-4">Company 4<input type="text" maxlength="80" data-master-company="3" aria-label="Company 4 name"></label>
-          </section>
           <div class="master-toolbar">
             <label class="search-wrap master-search"><span aria-hidden="true">⌕</span><input id="master-quotation-search" type="search" placeholder="Find a point..." aria-label="Search master quotation points"></label>
             <span id="master-save-status" class="master-save-status" role="status">No saved comparison yet</span>
             <button id="save-master-quotation" class="button button-primary" type="button">Save comparison <span aria-hidden="true">↓</span></button>
           </div>
           <p id="master-quotation-count" class="master-quotation-count" aria-live="polite"></p>
-          <div id="master-comparison-list" class="master-comparison-list"></div>
+          <p class="master-table-hint">Scroll horizontally to compare all four companies.</p>
+          <div id="master-comparison-list" class="master-comparison-list" role="region" aria-label="Master quotation comparison table" tabindex="0"></div>
           <p id="master-quotation-empty" class="quotation-empty" hidden>No master points match your search.</p>
           <footer class="content-footer"><span>COMPARE PRICE, SCOPE AND SERVICE SIDE BY SIDE.</span><span>YOUR NOTES STAY ON THIS DEVICE.</span></footer>
         </section>

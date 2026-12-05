@@ -355,29 +355,20 @@
       .filter(({ point }) => (
         `${point.category} ${point.subheading} ${point.point}`.toLocaleLowerCase().includes(query)
       ));
-    const categoryGroups = [];
-    for (const match of matchingPoints) {
-      const currentGroup = categoryGroups[categoryGroups.length - 1];
-      if (currentGroup && currentGroup.category === match.point.category) {
-        currentGroup.points.push(match);
-      } else {
-        categoryGroups.push({ category: match.point.category, points: [match] });
-      }
-    }
 
     $('#master-quotation-count').textContent = `Showing ${matchingPoints.length} of ${masterQuotationData.length} points`;
     $('#master-quotation-empty').hidden = matchingPoints.length > 0;
     masterComparisonList.innerHTML = `<div class="master-table-scroll">
       <table class="master-comparison-table">
         <colgroup>
-          <col class="master-category-column">
+          <col class="master-serial-column">
           <col class="master-point-column">
           ${masterComparison.companies.map((_, index) => `<col class="master-company-column company-${index + 1}">`).join('')}
           <col class="master-comments-column">
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">Category</th>
+            <th scope="col">S.No.</th>
             <th scope="col">Point</th>
             ${masterComparison.companies.map((_, companyIndex) => {
               return `<th scope="col" class="company-${companyIndex + 1}">
@@ -389,9 +380,13 @@
             <th scope="col">Comments</th>
           </tr>
         </thead>
-        <tbody>${categoryGroups.map((group) => group.points.map(({ point, index }, pointIndex) => `<tr data-master-point-row="${index}">
-          ${pointIndex === 0 ? `<th class="master-category-cell" scope="rowgroup" rowspan="${group.points.length}"><span class="master-category-label">${escapeHtml(group.category)}</span></th>` : ''}
-          <td class="master-point-cell">${point.subheading ? `<span class="master-subheading">${escapeHtml(point.subheading)}</span>` : ''}<span>${escapeHtml(point.point)}</span></td>
+        <tbody>${matchingPoints.map(({ point, index }, rowNumber) => `<tr data-master-point-row="${index}">
+          <td class="master-serial-cell">${rowNumber + 1}</td>
+          <td class="master-point-cell">
+            <span class="master-point-category">${escapeHtml(point.category)}</span>
+            ${point.subheading ? `<span class="master-subheading">${escapeHtml(point.subheading)}</span>` : ''}
+            <span class="master-point-content"><span class="master-point-bullet" aria-hidden="true">•</span><span>${escapeHtml(point.point)}</span></span>
+          </td>
           ${masterComparison.companies.map((company, companyIndex) => {
             const companyLabel = company || `Company ${companyIndex + 1}`;
             return `<td class="master-input-cell company-${companyIndex + 1}">
@@ -401,7 +396,7 @@
           <td class="master-input-cell master-comment-cell">
             <textarea rows="1" data-master-point="${index}" data-master-comment aria-label="Comments for ${escapeHtml(point.category)}: ${escapeHtml(point.point)}" placeholder="Add comments...">${escapeHtml(masterComparison.comments[index])}</textarea>
           </td>
-        </tr>`).join('')).join('')}</tbody>
+        </tr>`).join('')}</tbody>
       </table>
     </div>`;
     masterComparisonList.querySelectorAll('.master-input-cell textarea').forEach(resizeMasterInput);
